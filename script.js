@@ -166,6 +166,7 @@ const menuScrim = document.querySelector(".menu-scrim");
 function closeMenu() {
   siteMenu.classList.remove("open");
   menuScrim.classList.remove("open");
+  document.body.classList.remove("menu-open");
   menuToggle.setAttribute("aria-expanded", "false");
   menuToggle.setAttribute("aria-label", "Menü megnyitása");
 }
@@ -174,6 +175,7 @@ menuToggle.addEventListener("click", () => {
   const open = !siteMenu.classList.contains("open");
   siteMenu.classList.toggle("open", open);
   menuScrim.classList.toggle("open", open);
+  document.body.classList.toggle("menu-open", open);
   menuToggle.setAttribute("aria-expanded", String(open));
   menuToggle.setAttribute("aria-label", open ? "Menü bezárása" : "Menü megnyitása");
   if (open) document.querySelector(".menu-close").focus();
