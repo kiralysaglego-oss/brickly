@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kiralysaglego-oss.github.io/brickly/sitemap.xml
