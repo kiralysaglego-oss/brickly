@@ -6,7 +6,7 @@
   <title>Brickly - Játékbolt</title>
   <meta name="description" content="Minőségi építőjátékok, figurák és kreatív szettek gyerekeknek.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='13' height='13' rx='2' fill='%23ff5a36'/%3E%3Crect x='17' y='2' width='13' height='13' rx='2' fill='%23ffc83d'/%3E%3Crect x='2' y='17' width='13' height='13' rx='2' fill='%2362b7dc'/%3E%3Crect x='17' y='17' width='13' height='13' rx='2' fill='%23ef6a55'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=menu-fix-2">
 </head>
 <body>
   <header class="site-header">
@@ -32,6 +32,7 @@
         <a href="#story">Rólunk</a>
         <button class="menu-add" type="button">＋ <span>Hozzáadás</span></button>
       </div>
+      <button class="menu-scrim" type="button" aria-label="Menü bezárása" tabindex="-1"></button>
       <div class="nav-actions">
         <button class="icon-button search-button" type="button" aria-label="Keresés">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
@@ -43,8 +44,6 @@
       </div>
     </nav>
   </header>
-  <button class="menu-scrim" type="button" aria-label="Menü bezárása" tabindex="-1"></button>
-
   <main>
     <section class="hero">
       <div class="hero-inner">
@@ -259,6 +258,6 @@
 
   <div class="toast" role="status" aria-live="polite">Hozzáadva a kosárhoz</div>
   <script src="supabase-config.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=menu-fix-2"></script>
 </body>
 </html>
