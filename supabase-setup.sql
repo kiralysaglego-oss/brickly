@@ -19,7 +19,7 @@ drop policy if exists "Admin can add products" on public.products;
 create policy "Admin can add products"
   on public.products for insert
   to authenticated
-  with check (auth.uid() = 'ADMIN_USER_ID_HERE'::uuid);
+  with check (auth.uid() = '189b2ea9-50af-4a59-ab59-6b8d9b5ed70c'::uuid);
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('products', 'products', true, 5242880, array['image/jpeg'])
@@ -40,5 +40,5 @@ create policy "Admin can upload product photos"
   to authenticated
   with check (
     bucket_id = 'products'
-    and auth.uid() = 'ADMIN_USER_ID_HERE'::uuid
+    and auth.uid() = '189b2ea9-50af-4a59-ab59-6b8d9b5ed70c'::uuid
   );
