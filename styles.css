@@ -611,7 +611,7 @@ footer p { color:#929087; font-size:12px; }
 .menu-scrim {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 19;
   border: 0;
   background: rgba(23, 23, 22, .45);
   opacity: 0;
