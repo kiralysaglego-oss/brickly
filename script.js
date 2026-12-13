@@ -225,7 +225,9 @@ function updateAdminPanel(user) {
   }
 }
 
-document.querySelector(".menu-add").addEventListener("click", () => {
+document.querySelector(".menu-add").addEventListener("click", (event) => {
+  event.preventDefault();
+  event.stopPropagation();
   closeMenu();
   openAdmin();
 });
