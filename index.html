@@ -15,20 +15,22 @@
       <span class="announcement-side">30 napos visszaküldés · 2 év garancia</span>
     </div>
     <nav class="nav-wrap" aria-label="Fő navigáció">
+      <button class="menu-toggle" type="button" aria-label="Menü megnyitása" aria-expanded="false" aria-controls="siteMenu">
+        <span></span><span></span><span></span>
+      </button>
       <a class="brand" href="#" aria-label="Brickly kezdőlap">
         <span class="brand-mark" aria-hidden="true">
           <span></span><span></span><span></span><span></span>
         </span>
         <span>brickly.</span>
       </a>
-      <button class="menu-toggle" type="button" aria-label="Menü" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-      <div class="nav-links">
+      <div class="nav-links" id="siteMenu" aria-label="Oldalmenü">
+        <div class="drawer-heading"><strong>Menü</strong><button class="menu-close" type="button" aria-label="Menü bezárása">×</button></div>
         <a href="#shop">Shop</a>
         <a href="#categories">Kategóriák</a>
         <a href="#new">Újdonságok</a>
         <a href="#story">Rólunk</a>
+        <button class="menu-add" type="button">＋ <span>Hozzáadás</span></button>
       </div>
       <div class="nav-actions">
         <button class="icon-button search-button" type="button" aria-label="Keresés">
@@ -41,6 +43,7 @@
       </div>
     </nav>
   </header>
+  <button class="menu-scrim" type="button" aria-label="Menü bezárása" tabindex="-1"></button>
 
   <main>
     <section class="hero">
@@ -225,7 +228,37 @@
     </aside>
   </div>
 
+  <div class="admin-overlay" aria-hidden="true">
+    <section class="admin-panel" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+      <div class="cart-heading">
+        <h2 id="adminTitle">Termék hozzáadása</h2>
+        <button class="admin-close" type="button" aria-label="Ablak bezárása">×</button>
+      </div>
+      <p class="admin-status" role="status">Az adminfelület betöltése…</p>
+      <form class="admin-login" hidden>
+        <label for="adminEmail">Admin e-mail-cím</label>
+        <input id="adminEmail" type="email" autocomplete="username" required>
+        <label for="adminPassword">Jelszó</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" required>
+        <button class="button button-dark" type="submit">Bejelentkezés <span>→</span></button>
+      </form>
+      <form class="product-form" hidden>
+        <label for="productName">Termék neve</label>
+        <input id="productName" name="name" maxlength="80" required>
+        <label for="productCategory">Kategória</label>
+        <input id="productCategory" name="category" maxlength="50" required>
+        <label for="productPrice">Ár (Ft)</label>
+        <input id="productPrice" name="price" type="number" min="1" step="1" required>
+        <label for="productPhoto">Termékfotó (galéria vagy kamera)</label>
+        <input id="productPhoto" name="photo" type="file" accept="image/*" capture="environment" required>
+        <button class="button button-dark" type="submit">Termék közzététele <span>→</span></button>
+      </form>
+      <button class="admin-logout" type="button" hidden>Kijelentkezés</button>
+    </section>
+  </div>
+
   <div class="toast" role="status" aria-live="polite">Hozzáadva a kosárhoz</div>
+  <script src="supabase-config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

@@ -5,29 +5,28 @@ const cartItems = document.querySelector(".cart-items");
 const cartEmpty = document.querySelector(".cart-empty");
 const cartTotal = document.querySelector(".cart-total");
 const cartButton = document.querySelector(".cart-button");
+const productGrid = document.querySelector(".product-grid");
 const formatter = new Intl.NumberFormat("hu-HU", {
   style: "currency",
   currency: "HUF",
   maximumFractionDigits: 0,
 });
-const products = new Map(
-  [...document.querySelectorAll(".product-card")].map((card) => [
-    card.dataset.name,
-    {
-      name: card.dataset.name,
-      price: Number(card.querySelector(".product-bottom strong").textContent.replace(/[^\d]/g, "")),
-    },
-  ]),
-);
-
+const products = new Map();
 let cart = {};
+let supabase = null;
+let adminUser = null;
+
+document.querySelectorAll(".product-card").forEach((card) => {
+  const name = card.dataset.name;
+  const price = Number(card.querySelector(".product-bottom strong").textContent.replace(/[^\d]/g, ""));
+  products.set(name, { name, price });
+});
+
 try {
   const savedCart = JSON.parse(localStorage.getItem("brickly-cart") || "{}");
   if (savedCart && typeof savedCart === "object" && !Array.isArray(savedCart)) {
     cart = Object.fromEntries(
-      Object.entries(savedCart).filter(([name, quantity]) =>
-        products.has(name) && Number.isInteger(quantity) && quantity > 0,
-      ),
+      Object.entries(savedCart).filter(([, quantity]) => Number.isInteger(quantity) && quantity > 0),
     );
   }
 } catch (error) {
@@ -35,7 +34,7 @@ try {
 }
 
 function renderCart() {
-  const entries = Object.entries(cart);
+  const entries = Object.entries(cart).filter(([name]) => products.has(name));
   const itemCount = entries.reduce((sum, [, quantity]) => sum + quantity, 0);
   const total = entries.reduce((sum, [name, quantity]) => sum + products.get(name).price * quantity, 0);
 
@@ -49,7 +48,6 @@ function renderCart() {
     const product = products.get(name);
     const row = document.createElement("article");
     row.className = "cart-item";
-
     const details = document.createElement("div");
     details.className = "cart-item-details";
     const title = document.createElement("strong");
@@ -60,27 +58,26 @@ function renderCart() {
 
     const controls = document.createElement("div");
     controls.className = "quantity-controls";
-    const decrease = document.createElement("button");
-    decrease.type = "button";
-    decrease.textContent = "−";
-    decrease.setAttribute("aria-label", `${name} mennyiségének csökkentése`);
-    decrease.dataset.cartAction = "decrease";
-    decrease.dataset.product = name;
-    const quantityLabel = document.createElement("span");
-    quantityLabel.textContent = quantity;
-    const increase = document.createElement("button");
-    increase.type = "button";
-    increase.textContent = "+";
-    increase.setAttribute("aria-label", `${name} mennyiségének növelése`);
-    increase.dataset.cartAction = "increase";
-    increase.dataset.product = name;
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "cart-remove";
-    remove.textContent = "Törlés";
-    remove.dataset.cartAction = "remove";
-    remove.dataset.product = name;
-    controls.append(decrease, quantityLabel, increase, remove);
+    for (const [action, label, text] of [
+      ["decrease", `${name} mennyiségének csökkentése`, "−"],
+      ["quantity", "", String(quantity)],
+      ["increase", `${name} mennyiségének növelése`, "+"],
+      ["remove", "", "Törlés"],
+    ]) {
+      const control = document.createElement("button");
+      control.type = "button";
+      control.textContent = text;
+      if (action === "quantity") {
+        control.disabled = true;
+        control.setAttribute("aria-label", `${quantity} darab`);
+      } else {
+        control.dataset.cartAction = action;
+        control.dataset.product = name;
+        if (label) control.setAttribute("aria-label", label);
+        if (action === "remove") control.className = "cart-remove";
+      }
+      controls.append(control);
+    }
     row.append(details, controls);
     cartItems.append(row);
   });
@@ -102,16 +99,226 @@ function closeCart() {
   cartButton.focus();
 }
 
-renderCart();
+function makeProductCard(product) {
+  const card = document.createElement("article");
+  card.className = "product-card";
+  card.dataset.name = product.name;
+  card.dataset.search = `${product.name} ${product.category}`.toLocaleLowerCase("hu");
 
-document.querySelectorAll(".add-cart").forEach((button) => {
-  button.addEventListener("click", () => {
-    const name = button.closest(".product-card").dataset.name;
-    cart[name] = (cart[name] || 0) + 1;
-    renderCart();
-    toast.classList.add("show");
-    window.setTimeout(() => toast.classList.remove("show"), 1800);
+  const imageArea = document.createElement("div");
+  imageArea.className = "product-image uploaded-product-image";
+  const image = document.createElement("img");
+  image.src = product.image_url;
+  image.alt = product.name;
+  image.loading = "lazy";
+  imageArea.append(image);
+
+  const favorite = document.createElement("button");
+  favorite.type = "button";
+  favorite.className = "favorite";
+  favorite.setAttribute("aria-label", "Kedvencekhez");
+  favorite.textContent = "♡";
+  imageArea.append(favorite);
+
+  const info = document.createElement("div");
+  info.className = "product-info";
+  const category = document.createElement("p");
+  category.textContent = product.category;
+  const title = document.createElement("h3");
+  title.textContent = product.name;
+  const bottom = document.createElement("div");
+  bottom.className = "product-bottom";
+  const price = document.createElement("strong");
+  price.textContent = formatter.format(product.price);
+  const addButton = document.createElement("button");
+  addButton.type = "button";
+  addButton.className = "add-cart";
+  addButton.setAttribute("aria-label", `Kosárba: ${product.name}`);
+  addButton.textContent = "+";
+  bottom.append(price, addButton);
+  info.append(category, title, bottom);
+  card.append(imageArea, info);
+  return card;
+}
+
+function addProductToPage(product) {
+  if (!product.name || !Number.isFinite(Number(product.price))) return;
+  const normalized = { ...product, price: Number(product.price) };
+  products.set(normalized.name, normalized);
+  const alreadyShown = [...productGrid.querySelectorAll(".product-card")]
+    .some((card) => card.dataset.name === normalized.name);
+  if (normalized.image_url && !alreadyShown) {
+    productGrid.append(makeProductCard(normalized));
+  }
+  renderCart();
+}
+
+async function loadSharedProducts() {
+  const { data, error } = await supabase.from("products").select("id,name,category,price,image_url").order("created_at", { ascending: false });
+  if (error) throw error;
+  data.forEach(addProductToPage);
+}
+
+const menuToggle = document.querySelector(".menu-toggle");
+const siteMenu = document.querySelector(".nav-links");
+const menuScrim = document.querySelector(".menu-scrim");
+
+function closeMenu() {
+  siteMenu.classList.remove("open");
+  menuScrim.classList.remove("open");
+  menuToggle.setAttribute("aria-expanded", "false");
+  menuToggle.setAttribute("aria-label", "Menü megnyitása");
+}
+
+menuToggle.addEventListener("click", () => {
+  const open = !siteMenu.classList.contains("open");
+  siteMenu.classList.toggle("open", open);
+  menuScrim.classList.toggle("open", open);
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", open ? "Menü bezárása" : "Menü megnyitása");
+  if (open) document.querySelector(".menu-close").focus();
+});
+document.querySelector(".menu-close").addEventListener("click", closeMenu);
+menuScrim.addEventListener("click", closeMenu);
+siteMenu.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+
+document.querySelector("#discoverButton").addEventListener("click", () => {
+  document.querySelector("#categories").scrollIntoView({ behavior: "smooth" });
+});
+
+const adminOverlay = document.querySelector(".admin-overlay");
+const adminStatus = document.querySelector(".admin-status");
+const adminLogin = document.querySelector(".admin-login");
+const productForm = document.querySelector(".product-form");
+const adminLogout = document.querySelector(".admin-logout");
+const adminPanel = document.querySelector(".admin-panel");
+
+function openAdmin() {
+  adminOverlay.classList.add("open");
+  adminOverlay.setAttribute("aria-hidden", "false");
+  document.querySelector(".admin-close").focus();
+}
+
+function closeAdmin() {
+  adminOverlay.classList.remove("open");
+  adminOverlay.setAttribute("aria-hidden", "true");
+}
+
+function updateAdminPanel(user) {
+  adminUser = user;
+  const configuredEmail = window.BRICKLY_SUPABASE?.adminEmail?.trim().toLowerCase();
+  const isAdmin = Boolean(user && configuredEmail && user.email?.toLowerCase() === configuredEmail);
+  adminLogin.hidden = !supabase || Boolean(user);
+  productForm.hidden = !isAdmin;
+  adminLogout.hidden = !user;
+
+  if (!supabase) {
+    adminStatus.textContent = "A közös feltöltés nincs még beállítva. Kérd meg a weboldal kezelőjét, hogy végezze el a Supabase beállításokat.";
+  } else if (isAdmin) {
+    adminStatus.textContent = `Bejelentkezve: ${user.email}`;
+  } else if (user) {
+    adminStatus.textContent = "Ezzel a fiókkal nincs jogosultság terméket feltölteni.";
+  } else {
+    adminStatus.textContent = "A termékek mindenki számára láthatók; feltölteni csak az admin tud bejelentkezés után.";
+  }
+}
+
+document.querySelector(".menu-add").addEventListener("click", () => {
+  closeMenu();
+  openAdmin();
+});
+document.querySelector(".admin-close").addEventListener("click", closeAdmin);
+adminOverlay.addEventListener("click", (event) => {
+  if (event.target === adminOverlay) closeAdmin();
+});
+
+adminLogin.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!supabase) return;
+  const submit = adminLogin.querySelector("button[type=submit]");
+  submit.disabled = true;
+  adminStatus.textContent = "Bejelentkezés…";
+  const { error } = await supabase.auth.signInWithPassword({
+    email: document.querySelector("#adminEmail").value.trim(),
+    password: document.querySelector("#adminPassword").value,
   });
+  submit.disabled = false;
+  if (error) adminStatus.textContent = "Nem sikerült bejelentkezni. Ellenőrizd az e-mail-címet és a jelszót.";
+});
+
+adminLogout.addEventListener("click", async () => {
+  const { error } = await supabase.auth.signOut();
+  if (error) adminStatus.textContent = "Nem sikerült kijelentkezni. Próbáld újra.";
+});
+
+function compressPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    image.onload = () => {
+      const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(image.naturalWidth * scale);
+      canvas.height = Math.round(image.naturalHeight * scale);
+      canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(objectUrl);
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error("A fotó feldolgozása nem sikerült."));
+      }, "image/jpeg", 0.84);
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("A kiválasztott fotó nem olvasható."));
+    };
+    image.src = objectUrl;
+  });
+}
+
+productForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!supabase || !adminUser) return;
+  const submit = productForm.querySelector("button[type=submit]");
+  const photo = document.querySelector("#productPhoto").files[0];
+  if (!photo || !photo.type.startsWith("image/")) {
+    adminStatus.textContent = "Válassz egy képfájlt vagy készíts fotót a kamerával.";
+    return;
+  }
+
+  submit.disabled = true;
+  adminStatus.textContent = "Fotó feltöltése és termék közzététele…";
+  try {
+    const imageBlob = await compressPhoto(photo);
+    const filePath = `${crypto.randomUUID()}.jpg`;
+    const { error: uploadError } = await supabase.storage.from("products").upload(filePath, imageBlob, {
+      contentType: "image/jpeg",
+      upsert: false,
+    });
+    if (uploadError) throw uploadError;
+
+    const { data: imageData } = supabase.storage.from("products").getPublicUrl(filePath);
+    const formData = new FormData(productForm);
+    const { data, error } = await supabase.from("products").insert({
+      name: formData.get("name").trim(),
+      category: formData.get("category").trim(),
+      price: Number(formData.get("price")),
+      image_url: imageData.publicUrl,
+    }).select("id,name,category,price,image_url").single();
+    if (error) {
+      await supabase.storage.from("products").remove([filePath]);
+      throw error;
+    }
+    addProductToPage(data);
+    productForm.reset();
+    adminStatus.textContent = "A termék megjelent a webshopban, minden látogató számára.";
+    document.querySelector("#shop").scrollIntoView({ behavior: "smooth" });
+    window.setTimeout(closeAdmin, 1400);
+  } catch (error) {
+    console.error("A termék feltöltése nem sikerült.", error);
+    adminStatus.textContent = `Nem sikerült közzétenni a terméket: ${error.message || "ellenőrizd a beállításokat és próbáld újra."}`;
+  } finally {
+    submit.disabled = false;
+  }
 });
 
 cartButton.addEventListener("click", openCart);
@@ -123,7 +330,6 @@ cartOverlay.addEventListener("click", (event) => {
 cartItems.addEventListener("click", (event) => {
   const button = event.target.closest("[data-cart-action]");
   if (!button) return;
-
   const { product, cartAction } = button.dataset;
   if (cartAction === "increase") cart[product] = (cart[product] || 0) + 1;
   if (cartAction === "decrease") {
@@ -134,11 +340,21 @@ cartItems.addEventListener("click", (event) => {
   renderCart();
 });
 
-document.querySelectorAll(".favorite").forEach((button) => {
-  button.addEventListener("click", () => {
-    button.classList.toggle("active");
-    button.textContent = button.classList.contains("active") ? "♥" : "♡";
-  });
+productGrid.addEventListener("click", (event) => {
+  const addButton = event.target.closest(".add-cart");
+  if (addButton) {
+    const name = addButton.closest(".product-card").dataset.name;
+    cart[name] = (cart[name] || 0) + 1;
+    renderCart();
+    toast.classList.add("show");
+    window.setTimeout(() => toast.classList.remove("show"), 1800);
+    return;
+  }
+  const favorite = event.target.closest(".favorite");
+  if (favorite) {
+    favorite.classList.toggle("active");
+    favorite.textContent = favorite.classList.contains("active") ? "♥" : "♡";
+  }
 });
 
 const searchOverlay = document.querySelector(".search-overlay");
@@ -147,9 +363,7 @@ document.querySelector(".search-button").addEventListener("click", () => {
   searchOverlay.classList.add("open");
   window.setTimeout(() => searchInput.focus(), 50);
 });
-document.querySelector(".search-close").addEventListener("click", () => {
-  searchOverlay.classList.remove("open");
-});
+document.querySelector(".search-close").addEventListener("click", () => searchOverlay.classList.remove("open"));
 searchOverlay.addEventListener("click", (event) => {
   if (event.target === searchOverlay) searchOverlay.classList.remove("open");
 });
@@ -158,9 +372,9 @@ document.querySelector(".search-form").addEventListener("submit", (event) => {
   const query = searchInput.value.trim().toLocaleLowerCase("hu");
   let matches = 0;
   document.querySelectorAll(".product-card").forEach((card) => {
-    const match = !query || card.textContent.toLocaleLowerCase("hu").includes(query);
-    card.hidden = !match;
-    if (match) matches += 1;
+    const haystack = `${card.dataset.search || ""} ${card.textContent}`.toLocaleLowerCase("hu");
+    card.hidden = Boolean(query && !haystack.includes(query));
+    if (!card.hidden) matches += 1;
   });
   document.querySelector(".products .section-heading h2").textContent =
     query ? `Keresési eredmények (${matches})` : "Népszerű játékok";
@@ -176,26 +390,36 @@ searchInput.addEventListener("input", () => {
   }
 });
 
-const menuToggle = document.querySelector(".menu-toggle");
-const navLinks = document.querySelector(".nav-links");
-menuToggle.addEventListener("click", () => {
-  const open = navLinks.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(open));
-});
-navLinks.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-  });
-});
-
-document.querySelector("#discoverButton").addEventListener("click", () => {
-  document.querySelector("#categories").scrollIntoView({ behavior: "smooth" });
-});
-
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    if (cartOverlay.classList.contains("open")) closeCart();
-    if (searchOverlay.classList.contains("open")) searchOverlay.classList.remove("open");
-  }
+  if (event.key !== "Escape") return;
+  if (cartOverlay.classList.contains("open")) closeCart();
+  if (searchOverlay.classList.contains("open")) searchOverlay.classList.remove("open");
+  if (adminOverlay.classList.contains("open")) closeAdmin();
+  if (siteMenu.classList.contains("open")) closeMenu();
 });
+
+async function initializeBackend() {
+  const config = window.BRICKLY_SUPABASE;
+  if (!config?.url || !config?.anonKey) {
+    updateAdminPanel(null);
+    renderCart();
+    return;
+  }
+  try {
+    const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    supabase = createClient(config.url, config.anonKey);
+    const { data: { session }, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    updateAdminPanel(session?.user || null);
+    supabase.auth.onAuthStateChange((_event, nextSession) => {
+      updateAdminPanel(nextSession?.user || null);
+    });
+    await loadSharedProducts();
+  } catch (error) {
+    console.error("A közös termékadatbázis nem tölthető be.", error);
+    adminStatus.textContent = "A közös termékadatbázishoz nem sikerült csatlakozni. Ellenőrizd a beállításokat.";
+  }
+}
+
+renderCart();
+initializeBackend();
