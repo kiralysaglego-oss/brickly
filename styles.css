@@ -458,3 +458,77 @@ footer p { color:#929087; font-size:12px; }
   .search-form input { width:100%; border-bottom:2px solid white; }
   .search-form button { height:48px; margin-top:16px; }
 }
+
+[hidden] { display: none !important; }
+.cart-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(23, 23, 22, .45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s, visibility .25s;
+}
+.cart-overlay.open { opacity: 1; visibility: visible; }
+.cart-panel {
+  width: min(440px, 100%);
+  height: 100%;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  transform: translateX(100%);
+  transition: transform .25s ease;
+}
+.cart-overlay.open .cart-panel { transform: translateX(0); }
+.cart-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e5e2d8;
+}
+.cart-heading h2 { margin: 0; font-size: 28px; letter-spacing: -1px; }
+.cart-close {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #eeeae0;
+  font-size: 26px;
+  cursor: pointer;
+}
+.cart-items { overflow-y: auto; }
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid #e5e2d8;
+}
+.cart-item-details { display: flex; flex-direction: column; gap: 8px; }
+.cart-item-details strong { font-size: 14px; }
+.cart-item-details span { color: #77756e; font-size: 13px; }
+.quantity-controls { display: flex; align-items: center; gap: 10px; }
+.quantity-controls button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #d8d5ca;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.quantity-controls .cart-remove {
+  width: auto;
+  border: 0;
+  color: #a64b3b;
+  font-size: 12px;
+}
+.cart-empty { margin: auto 0; color: #77756e; text-align: center; line-height: 1.6; }
+.cart-summary { margin-top: auto; padding-top: 20px; border-top: 1px solid #e5e2d8; }
+.cart-summary > div { display: flex; justify-content: space-between; font-size: 16px; }
+.cart-summary p { color: #77756e; font-size: 12px; line-height: 1.5; }
+.cart-continue { width: 100%; margin-top: 12px; }
+.search-empty { padding: 24px 0; color: #77756e; }
