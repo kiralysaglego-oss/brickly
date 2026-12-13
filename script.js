@@ -206,8 +206,8 @@ function closeAdmin() {
 
 function updateAdminPanel(user) {
   adminUser = user;
-  const configuredEmail = window.BRICKLY_SUPABASE?.adminEmail?.trim().toLowerCase();
-  const isAdmin = Boolean(user && configuredEmail && user.email?.toLowerCase() === configuredEmail);
+  const configuredUserId = window.BRICKLY_SUPABASE?.adminUserId?.trim();
+  const isAdmin = Boolean(user && configuredUserId && user.id === configuredUserId);
   adminLogin.hidden = !supabase || Boolean(user);
   productForm.hidden = !isAdmin;
   adminLogout.hidden = !user;
@@ -215,11 +215,13 @@ function updateAdminPanel(user) {
   if (!supabase) {
     adminStatus.textContent = "A közös feltöltés nincs még beállítva. Kérd meg a weboldal kezelőjét, hogy végezze el a Supabase beállításokat.";
   } else if (isAdmin) {
-    adminStatus.textContent = `Bejelentkezve: ${user.email}`;
+    adminStatus.textContent = "Adminisztrátorként bejelentkezve.";
   } else if (user) {
     adminStatus.textContent = "Ezzel a fiókkal nincs jogosultság terméket feltölteni.";
   } else {
-    adminStatus.textContent = "A termékek mindenki számára láthatók; feltölteni csak az admin tud bejelentkezés után.";
+    adminStatus.textContent = configuredUserId
+      ? "A termékek mindenki számára láthatók; feltölteni csak az admin tud bejelentkezés után."
+      : "A közös feltöltés beállítása még nem teljes. Az admin felhasználó azonosítója még hiányzik.";
   }
 }
 

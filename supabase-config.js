@@ -1,5 +1,5 @@
 window.BRICKLY_SUPABASE = {
-  url: "",
-  anonKey: "",
-  adminEmail: "",
+  url: "https://jlmqppplpincamfphyow.supabase.co",
+  anonKey: "sb_publishable_xcU7svnEhOM56fz1T6inXw_KPbfEaMU",
+  adminUserId: "",
 };

@@ -19,7 +19,7 @@ drop policy if exists "Admin can add products" on public.products;
 create policy "Admin can add products"
   on public.products for insert
   to authenticated
-  with check (lower((select auth.jwt() ->> 'email')) = 'ADMIN_EMAIL_HERE');
+  with check (auth.uid() = 'ADMIN_USER_ID_HERE'::uuid);
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('products', 'products', true, 5242880, array['image/jpeg'])
@@ -40,5 +40,5 @@ create policy "Admin can upload product photos"
   to authenticated
   with check (
     bucket_id = 'products'
-    and lower((select auth.jwt() ->> 'email')) = 'ADMIN_EMAIL_HERE'
+    and auth.uid() = 'ADMIN_USER_ID_HERE'::uuid
   );
