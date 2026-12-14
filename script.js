@@ -6,6 +6,10 @@ const cartEmpty = document.querySelector(".cart-empty");
 const cartTotal = document.querySelector(".cart-total");
 const cartButton = document.querySelector(".cart-button");
 const productGrid = document.querySelector(".product-grid");
+const checkoutOverlay = document.querySelector(".checkout-overlay");
+const checkoutForm = document.querySelector(".checkout-form");
+const checkoutItems = document.querySelector(".checkout-items");
+const checkoutResult = document.querySelector(".checkout-result");
 const consentBanner = document.querySelector(".consent-banner");
 const analyticsMeasurementId = "G-76ZB5PQ3DW";
 const tagManagerId = "GTM-5TSDSMZ6";
@@ -152,6 +156,38 @@ function closeCart() {
   cartOverlay.classList.remove("open");
   cartOverlay.setAttribute("aria-hidden", "true");
   cartButton.setAttribute("aria-expanded", "false");
+  cartButton.focus();
+}
+
+function openCheckout() {
+  const entries = Object.entries(cart).filter(([name]) => products.has(name));
+  if (!entries.length) return;
+
+  checkoutItems.replaceChildren();
+  let total = 0;
+  for (const [name, quantity] of entries) {
+    const itemTotal = products.get(name).price * quantity;
+    total += itemTotal;
+    const item = document.createElement("li");
+    item.textContent = `${quantity} × ${name} — ${formatter.format(itemTotal)}`;
+    checkoutItems.append(item);
+  }
+  document.querySelector(".checkout-total").textContent = formatter.format(total);
+  checkoutForm.reset();
+  checkoutForm.hidden = false;
+  checkoutResult.hidden = true;
+  checkoutResult.textContent = "";
+  cartOverlay.classList.remove("open");
+  cartOverlay.setAttribute("aria-hidden", "true");
+  cartButton.setAttribute("aria-expanded", "false");
+  checkoutOverlay.classList.add("open");
+  checkoutOverlay.setAttribute("aria-hidden", "false");
+  window.requestAnimationFrame(() => document.querySelector("#checkoutName").focus());
+}
+
+function closeCheckout() {
+  checkoutOverlay.classList.remove("open");
+  checkoutOverlay.setAttribute("aria-hidden", "true");
   cartButton.focus();
 }
 
@@ -410,7 +446,20 @@ productForm.addEventListener("submit", async (event) => {
 
 cartButton.addEventListener("click", openCart);
 document.querySelector(".cart-close").addEventListener("click", closeCart);
-document.querySelector(".cart-continue").addEventListener("click", closeCart);
+document.querySelector(".cart-checkout").addEventListener("click", openCheckout);
+document.querySelector(".checkout-close").addEventListener("click", closeCheckout);
+checkoutOverlay.addEventListener("click", (event) => {
+  if (event.target === checkoutOverlay) closeCheckout();
+});
+checkoutForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const paymentMethod = new FormData(checkoutForm).get("paymentMethod");
+  checkoutResult.textContent = paymentMethod === "card"
+    ? "A bankkártyás fizetési mód tesztje sikeres. Nem történt valódi fizetés, és nem jött létre rendelés."
+    : "Az utánvétes fizetési mód tesztje sikeres. Nem jött létre valódi rendelés, és semmilyen adatot nem küldtünk el.";
+  checkoutForm.hidden = true;
+  checkoutResult.hidden = false;
+});
 cartOverlay.addEventListener("click", (event) => {
   if (event.target === cartOverlay) closeCart();
 });
@@ -479,6 +528,7 @@ searchInput.addEventListener("input", () => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
+  if (checkoutOverlay.classList.contains("open")) closeCheckout();
   if (cartOverlay.classList.contains("open")) closeCart();
   if (searchOverlay.classList.contains("open")) searchOverlay.classList.remove("open");
   if (aboutOverlay.classList.contains("open")) closeAbout();

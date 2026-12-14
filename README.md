@@ -30,3 +30,7 @@ A weboldalt a `main` ágról a `.github/workflows/pages.yml` telepíti.
 ## Látogatottság mérése
 
 A Google Tag Manager konténer `GTM-5TSDSMZ6`, a GA4 mérési azonosító `G-76ZB5PQ3DW`. A Google mérőkódok csak a látogató hozzájárulása után töltődnek be; a választás a „Sütibeállítások” gombbal később módosítható.
+
+## Pénztár tesztmód
+
+A pénztár jelenlegi felülete kizárólag teszt: a bankkártyás és utánvétes mód kiválasztható, de rendelés, fizetés és adatküldés nem történik. Élesítés előtt fizetési szolgáltatói fiók, biztonságos szerveroldali fizetésfeldolgozás, rendelés-adatbázis, szállítási díjak és vásárlási feltételek szükségesek.

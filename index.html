@@ -38,7 +38,7 @@
     }
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='13' height='13' rx='2' fill='%23ff5a36'/%3E%3Crect x='17' y='2' width='13' height='13' rx='2' fill='%23ffc83d'/%3E%3Crect x='2' y='17' width='13' height='13' rx='2' fill='%2362b7dc'/%3E%3Crect x='17' y='17' width='13' height='13' rx='2' fill='%23ef6a55'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=analytics-consent-1">
+  <link rel="stylesheet" href="styles.css?v=checkout-test-1">
 </head>
 <body>
 
@@ -272,10 +272,50 @@
       <div class="cart-empty">A kosarad még üres. Nézz körül a játékok között!</div>
       <div class="cart-summary">
         <div><span>Részösszeg</span><strong class="cart-total">0 Ft</strong></div>
-        <p>A szállítási költség a rendelés véglegesítésekor kerül meghatározásra.</p>
-        <a class="button button-dark cart-continue" href="#shop">Vásárlás folytatása <span>→</span></a>
+        <p>Teszt módban a szállítási költség nem kerül kiszámításra.</p>
+        <button class="button button-dark cart-checkout" type="button">Tovább a pénztárhoz <span>→</span></button>
       </div>
     </aside>
+  </div>
+
+  <div class="checkout-overlay" aria-hidden="true">
+    <section class="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+      <div class="cart-heading">
+        <h2 id="checkoutTitle">Teszt pénztár</h2>
+        <button class="checkout-close" type="button" aria-label="Pénztár bezárása">×</button>
+      </div>
+      <div class="checkout-warning">
+        <strong>TESZT MÓD</strong>
+        <p>Ne adj meg valódi személyes vagy bankkártyaadatot. Az űrlap nem küld és nem ment el adatot; valódi rendelés és fizetés nem történik.</p>
+      </div>
+      <div class="checkout-summary">
+        <h3>A kosarad</h3>
+        <ul class="checkout-items"></ul>
+        <p>Termékek összesen <strong class="checkout-total"></strong></p>
+        <small>A szállítási díj a tesztben nincs számolva.</small>
+      </div>
+      <form class="checkout-form">
+        <label for="checkoutName">Név</label>
+        <input id="checkoutName" name="name" autocomplete="name" required>
+        <label for="checkoutEmail">E-mail-cím</label>
+        <input id="checkoutEmail" name="email" type="email" autocomplete="email" required>
+        <label for="checkoutPhone">Telefonszám</label>
+        <input id="checkoutPhone" name="phone" type="tel" autocomplete="tel" required>
+        <label for="checkoutPostcode">Irányítószám</label>
+        <input id="checkoutPostcode" name="postcode" inputmode="numeric" autocomplete="postal-code" required>
+        <label for="checkoutCity">Település</label>
+        <input id="checkoutCity" name="city" autocomplete="address-level2" required>
+        <label for="checkoutAddress">Utca, házszám</label>
+        <input id="checkoutAddress" name="address" autocomplete="street-address" required>
+        <fieldset class="checkout-payment">
+          <legend>Fizetési mód tesztelése</legend>
+          <label><input type="radio" name="paymentMethod" value="card" required> Bankkártya (teszt, nincs valódi fizetés)</label>
+          <label><input type="radio" name="paymentMethod" value="cod"> Utánvét (teszt, rendelés nem kerül feladásra)</label>
+        </fieldset>
+        <button class="button button-dark checkout-submit" type="submit">Teszt rendelés kipróbálása <span>→</span></button>
+      </form>
+      <p class="checkout-result" role="status" aria-live="polite" hidden></p>
+    </section>
   </div>
 
   <div class="admin-overlay" aria-hidden="true">
@@ -319,6 +359,6 @@
     </div>
   </section>
   <script src="supabase-config.js"></script>
-  <script src="script.js?v=analytics-consent-1"></script>
+  <script src="script.js?v=checkout-test-1"></script>
 </body>
 </html>
