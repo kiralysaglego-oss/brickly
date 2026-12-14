@@ -372,6 +372,15 @@ h1, h2, h3 { font-family: "Manrope", sans-serif; }
 footer { max-width:1240px; height:120px; margin:auto; display:flex; align-items:center; justify-content:space-between; border-top:1px solid #e5e2d8; }
 .brand-footer { font-size:22px; } .brand-footer .brand-mark { width:26px; height:26px; }
 footer p { color:#929087; font-size:12px; }
+.consent-settings {
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #77756e;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 .search-overlay { position:fixed; inset:0; z-index:100; background:rgba(23,23,22,.96); color:white; display:none; place-items:center; }
 .search-overlay.open { display:grid; }
@@ -685,6 +694,41 @@ footer p { color:#929087; font-size:12px; }
   cursor: pointer;
 }
 .admin-panel [hidden] { display: none !important; }
+.consent-banner[hidden] { display: none !important; }
+.consent-banner {
+  position: fixed;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 16px;
+  z-index: 140;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: min(940px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 20px 24px;
+  border: 1px solid #dedbd1;
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: 0 12px 40px rgba(23, 23, 22, .2);
+}
+.consent-banner h2 { margin: 0 0 7px; font-size: 17px; }
+.consent-banner p { max-width: 580px; margin: 0; color: #66645e; font-size: 13px; line-height: 1.5; }
+.consent-actions { display: flex; flex: 0 0 auto; gap: 10px; }
+.consent-actions button {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.consent-actions .consent-accept { background: var(--ink); color: white; }
+.consent-actions button:hover { opacity: .8; }
 .about-overlay {
   position: fixed;
   inset: 0;
@@ -736,4 +780,8 @@ footer p { color:#929087; font-size:12px; }
   .admin-panel { padding: 20px; }
   .about-panel { padding: 20px; }
   .about-values { grid-template-columns: 1fr; }
+  footer { gap: 8px; }
+  .consent-banner { align-items: stretch; flex-direction: column; gap: 14px; padding: 16px; }
+  .consent-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .consent-actions button { padding: 0 8px; }
 }

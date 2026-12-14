@@ -6,6 +6,9 @@ const cartEmpty = document.querySelector(".cart-empty");
 const cartTotal = document.querySelector(".cart-total");
 const cartButton = document.querySelector(".cart-button");
 const productGrid = document.querySelector(".product-grid");
+const consentBanner = document.querySelector(".consent-banner");
+const analyticsMeasurementId = "G-76ZB5PQ3DW";
+const tagManagerId = "GTM-5TSDSMZ6";
 const formatter = new Intl.NumberFormat("hu-HU", {
   style: "currency",
   currency: "HUF",
@@ -15,6 +18,59 @@ const products = new Map();
 let cart = {};
 let supabase = null;
 let adminUser = null;
+let analyticsLoaded = false;
+let tagManagerLoaded = false;
+
+function updateAnalyticsConsent(granted) {
+  const consent = granted ? "granted" : "denied";
+  window.gtag("consent", "update", {
+    analytics_storage: consent,
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+    functionality_storage: "denied",
+    personalization_storage: "denied",
+    security_storage: "granted",
+  });
+
+  if (!granted || analyticsLoaded) return;
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${analyticsMeasurementId}`;
+  document.head.append(script);
+  if (!tagManagerLoaded) {
+    const tagManager = document.createElement("script");
+    tagManager.async = true;
+    tagManager.src = `https://www.googletagmanager.com/gtm.js?id=${tagManagerId}`;
+    document.head.append(tagManager);
+    tagManagerLoaded = true;
+  }
+  window.gtag("js", new Date());
+  window.gtag("config", analyticsMeasurementId);
+  analyticsLoaded = true;
+}
+
+function saveAnalyticsChoice(granted) {
+  localStorage.setItem("brickly-analytics-consent", granted ? "granted" : "denied");
+  updateAnalyticsConsent(granted);
+  consentBanner.hidden = true;
+}
+
+const savedAnalyticsChoice = localStorage.getItem("brickly-analytics-consent");
+if (savedAnalyticsChoice === "granted") {
+  updateAnalyticsConsent(true);
+} else if (savedAnalyticsChoice === "denied") {
+  updateAnalyticsConsent(false);
+} else {
+  consentBanner.hidden = false;
+}
+
+document.querySelector(".consent-accept").addEventListener("click", () => saveAnalyticsChoice(true));
+document.querySelector(".consent-reject").addEventListener("click", () => saveAnalyticsChoice(false));
+document.querySelector(".consent-settings").addEventListener("click", () => {
+  consentBanner.hidden = false;
+});
 
 document.querySelectorAll(".product-card").forEach((card) => {
   const name = card.dataset.name;

@@ -26,3 +26,7 @@ Ezután a bal oldali menü **Hozzáadás** pontjában admin e-maillel és jelsz�
 ## GitHub Pages
 
 A weboldalt a `main` ágról a `.github/workflows/pages.yml` telepíti.
+
+## Látogatottság mérése
+
+A Google Tag Manager konténer `GTM-5TSDSMZ6`, a GA4 mérési azonosító `G-76ZB5PQ3DW`. A Google mérőkódok csak a látogató hozzájárulása után töltődnek be; a választás a „Sütibeállítások” gombbal később módosítható.

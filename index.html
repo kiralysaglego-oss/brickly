@@ -3,14 +3,17 @@
 <head>
   <script>
     window.dataLayer = window.dataLayer || [];
+    function gtag(){window.dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      functionality_storage: 'denied',
+      personalization_storage: 'denied',
+      security_storage: 'granted'
+    });
   </script>
-  <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'? '&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-5TSDSMZ6');</script>
-  <!-- End Google Tag Manager -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Brickly – Lego Királyság építőjátékok és kreatív szettek</title>
@@ -35,13 +38,10 @@
     }
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='13' height='13' rx='2' fill='%23ff5a36'/%3E%3Crect x='17' y='2' width='13' height='13' rx='2' fill='%23ffc83d'/%3E%3Crect x='2' y='17' width='13' height='13' rx='2' fill='%2362b7dc'/%3E%3Crect x='17' y='17' width='13' height='13' rx='2' fill='%23ef6a55'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=menu-fix-2">
+  <link rel="stylesheet" href="styles.css?v=analytics-consent-1">
 </head>
 <body>
-  <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5TSDSMZ6"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <!-- End Google Tag Manager (noscript) -->
+
   <header class="site-header">
     <div class="announcement">
       <span>INGYENES SZÁLLÍTÁS 25 000 FT FELETT</span>
@@ -234,6 +234,7 @@
   <footer>
     <a class="brand brand-footer" href="#"><span class="brand-mark"><span></span><span></span><span></span><span></span></span><span>brickly.</span></a>
     <p>© 2026 Brickly. Minden jog fenntartva.</p>
+    <button class="consent-settings" type="button">Sütibeállítások</button>
   </footer>
 
   <div class="search-overlay" role="dialog" aria-modal="true" aria-label="Keresés">
@@ -307,7 +308,17 @@
   </div>
 
   <div class="toast" role="status" aria-live="polite">Hozzáadva a kosárhoz</div>
+  <section class="consent-banner" role="dialog" aria-labelledby="consentTitle" aria-describedby="consentDescription" hidden>
+    <div>
+      <h2 id="consentTitle">Adatvédelmi beállítások</h2>
+      <p id="consentDescription">A látogatottság méréséhez Google Analytics sütiket használunk. Ezek csak a hozzájárulásod után kapcsolódnak be. A választásodat később a Sütibeállítások gombbal módosíthatod.</p>
+    </div>
+    <div class="consent-actions">
+      <button class="consent-reject" type="button">Elutasítom</button>
+      <button class="consent-accept" type="button">Elfogadom</button>
+    </div>
+  </section>
   <script src="supabase-config.js"></script>
-  <script src="script.js?v=menu-fix-2"></script>
+  <script src="script.js?v=analytics-consent-1"></script>
 </body>
 </html>
