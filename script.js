@@ -184,6 +184,31 @@ document.querySelector(".menu-close").addEventListener("click", closeMenu);
 menuScrim.addEventListener("click", closeMenu);
 siteMenu.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
 
+const aboutOverlay = document.querySelector(".about-overlay");
+
+function openAbout() {
+  closeMenu();
+  aboutOverlay.classList.add("open");
+  aboutOverlay.setAttribute("aria-hidden", "false");
+  document.querySelector(".about-close").focus();
+}
+
+function closeAbout() {
+  aboutOverlay.classList.remove("open");
+  aboutOverlay.setAttribute("aria-hidden", "true");
+  menuToggle.focus();
+}
+
+document.querySelector(".menu-about").addEventListener("click", openAbout);
+document.querySelector(".about-close").addEventListener("click", closeAbout);
+document.querySelector(".about-shop").addEventListener("click", () => {
+  closeAbout();
+  document.querySelector("#shop").scrollIntoView({ behavior: "smooth" });
+});
+aboutOverlay.addEventListener("click", (event) => {
+  if (event.target === aboutOverlay) closeAbout();
+});
+
 document.querySelector("#discoverButton").addEventListener("click", () => {
   document.querySelector("#categories").scrollIntoView({ behavior: "smooth" });
 });
@@ -400,6 +425,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   if (cartOverlay.classList.contains("open")) closeCart();
   if (searchOverlay.classList.contains("open")) searchOverlay.classList.remove("open");
+  if (aboutOverlay.classList.contains("open")) closeAbout();
   if (adminOverlay.classList.contains("open")) closeAdmin();
   if (siteMenu.classList.contains("open")) closeMenu();
 });

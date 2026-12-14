@@ -48,7 +48,7 @@
         <a href="#shop">Shop</a>
         <a href="#categories">Kategóriák</a>
         <a href="#new">Újdonságok</a>
-        <a href="#story">Rólunk</a>
+        <button class="menu-about" type="button">Rólunk</button>
         <button class="menu-add" type="button">＋ <span>Hozzáadás</span></button>
       </div>
       <button class="menu-scrim" type="button" aria-label="Menü bezárása" tabindex="-1"></button>
@@ -228,6 +228,23 @@
       <label for="searchInput">Mit szeretnél keresni?</label>
       <div><input id="searchInput" type="search" placeholder="Pl. rakéta, város, autó..."><button type="submit">Keresés</button></div>
     </form>
+  </div>
+
+  <div class="about-overlay" aria-hidden="true">
+    <section class="about-panel" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+      <div class="cart-heading">
+        <h2 id="aboutTitle">A Bricklyről</h2>
+        <button class="about-close" type="button" aria-label="Ablak bezárása">×</button>
+      </div>
+      <p class="about-lead">A Brickly azért született, hogy a gyerekeknek legyen helyük kipróbálni, építeni és önállóan megalkotni a saját világukat.</p>
+      <p>Hiszünk abban, hogy a játék nemcsak szórakozás: fejleszti a képzelőerőt, türelmet és problémamegoldó gondolkodást tanít. Szetteinket úgy válogatjuk össze, hogy minden építés új kihívást, új történetet és új kalandot indítson el.</p>
+      <div class="about-values">
+        <div><strong>Kreativitás</strong><span>Szabad építésre és új ötletekre ösztönöz.</span></div>
+        <div><strong>Minőség</strong><span>Kiegyensúlyozott, színes és játszható készleteket kínál.</span></div>
+        <div><strong>Jó érzés</strong><span>Egyszerű vásárlást és barátságos segítséget biztosít.</span></div>
+      </div>
+      <button class="button button-dark about-shop" type="button">Nézd meg a játékokat <span>→</span></button>
+    </section>
   </div>
 
   <div class="cart-overlay" aria-hidden="true">
